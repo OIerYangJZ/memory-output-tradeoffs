@@ -1187,9 +1187,10 @@ No.~2021ZD0301703), the Guangdong Major Project of Basic Research (Grant
 No.~2025B0303000007), and the Shenzhen Science and Technology Program
 (Grant No.~KQTD20200820113010023).
 
-% The lead-in below introduces the classical passages; the PRR build omits
-% both, so the lead-in does not dangle there.
-\ifdefined\PRRSubmissionVersion
+% The lead-in below introduces the classical passages; the Quantum and PRR
+% builds omit both, so the lead-in does not dangle there.
+\ifdefined\QuantumSubmissionVersion
+\else\ifdefined\PRRSubmissionVersion
 \else
 This paper pays particular attention to provenance: every printed number is
 traceable to a unique source row, every experiment to a frozen registry, and
@@ -1197,7 +1198,7 @@ every preregistered prediction to a criterion written down before the run.  That
 so---\emph{what one begins with, one must end with} (\emph{Zuo Zhuan},
 Xuan 12)---it is fitting to record the provenance of the framing as well,
 even though that provenance does not lie in the physics literature.
-\fi
+\fi\fi
 
 % Retained in the arXiv version; omitted from the Quantum and PRR
 % submission versions.
