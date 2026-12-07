@@ -50,15 +50,37 @@
 \providecommand \BibitemShut  [1]{\csname bibitem#1\endcsname}%
 \let\auto@bib@innerbib\@empty
 %</preamble>
-\bibitem [{\citenamefont {Farhi}\ \emph {et~al.}(2014)\citenamefont {Farhi},
-  \citenamefont {Goldstone},\ and\ \citenamefont {Gutmann}}]{farhi2014qaoa}%
+\bibitem [{\citenamefont {Ross}\ and\ \citenamefont
+  {Selinger}(2016)}]{ross2016optimal}%
   \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
-  {Farhi}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Goldstone}},\
-  and\ \bibinfo {author} {\bibfnamefont {S.}~\bibnamefont {Gutmann}},\
-  }\href@noop {} {\bibinfo {title} {A quantum approximate optimization
-  algorithm}} (\bibinfo {year} {2014}),\ \Eprint
-  {https://arxiv.org/abs/1411.4028} {arXiv:1411.4028 [quant-ph]} \BibitemShut
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {N.~J.}\ \bibnamefont
+  {Ross}}\ and\ \bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
+  {Selinger}},\ }\bibfield  {title} {\bibinfo {title} {Optimal ancilla-free
+  {Clifford}+{T} approximation of {Z}-rotations},\ }\href
+  {https://doi.org/10.26421/qic16.11-12-1} {\bibfield  {journal} {\bibinfo
+  {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
+  {16}},\ \bibinfo {pages} {901} (\bibinfo {year} {2016})},\ \Eprint
+  {https://arxiv.org/abs/1403.2975} {arXiv:1403.2975 [quant-ph]} \BibitemShut
+  {NoStop}%
+\bibitem [{\citenamefont {Bravyi}\ and\ \citenamefont
+  {Kitaev}(2005)}]{bravyi2005magic}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
+  {Bravyi}}\ and\ \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
+  {Kitaev}},\ }\bibfield  {title} {\bibinfo {title} {Universal quantum
+  computation with ideal {Clifford} gates and noisy ancillas},\ }\href
+  {https://doi.org/10.1103/PhysRevA.71.022316} {\bibfield  {journal} {\bibinfo
+  {journal} {Physical Review A}\ }\textbf {\bibinfo {volume} {71}},\ \bibinfo
+  {pages} {022316} (\bibinfo {year} {2005})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Litinski}(2019{\natexlab{a}})}]{litinski2019magic}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
+  {Litinski}},\ }\bibfield  {title} {\bibinfo {title} {Magic state
+  distillation: Not as costly as you think},\ }\href
+  {https://doi.org/10.22331/q-2019-12-02-205} {\bibfield  {journal} {\bibinfo
+  {journal} {Quantum}\ }\textbf {\bibinfo {volume} {3}},\ \bibinfo {pages}
+  {205} (\bibinfo {year} {2019}{\natexlab{a}})},\ \Eprint
+  {https://arxiv.org/abs/1905.06903} {arXiv:1905.06903 [quant-ph]} \BibitemShut
   {NoStop}%
 \bibitem [{\citenamefont {Herrman}\ \emph {et~al.}(2022)\citenamefont
   {Herrman}, \citenamefont {Lotshaw}, \citenamefont {Ostrowski}, \citenamefont
@@ -74,24 +96,6 @@
   {journal} {\bibinfo  {journal} {Scientific Reports}\ }\textbf {\bibinfo
   {volume} {12}},\ \bibinfo {pages} {6781} (\bibinfo {year} {2022})},\ \Eprint
   {https://arxiv.org/abs/2109.11455} {arXiv:2109.11455 [quant-ph]} \BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Peruzzo}\ \emph {et~al.}(2014)\citenamefont
-  {Peruzzo}, \citenamefont {McClean}, \citenamefont {Shadbolt}, \citenamefont
-  {Yung}, \citenamefont {Zhou}, \citenamefont {Love}, \citenamefont
-  {Aspuru-Guzik},\ and\ \citenamefont {O'Brien}}]{peruzzo2014vqe}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Peruzzo}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {McClean}},
-  \bibinfo {author} {\bibfnamefont {P.}~\bibnamefont {Shadbolt}}, \bibinfo
-  {author} {\bibfnamefont {M.-H.}\ \bibnamefont {Yung}}, \bibinfo {author}
-  {\bibfnamefont {X.-Q.}\ \bibnamefont {Zhou}}, \bibinfo {author}
-  {\bibfnamefont {P.~J.}\ \bibnamefont {Love}}, \bibinfo {author}
-  {\bibfnamefont {A.}~\bibnamefont {Aspuru-Guzik}},\ and\ \bibinfo {author}
-  {\bibfnamefont {J.~L.}\ \bibnamefont {O'Brien}},\ }\bibfield  {title}
-  {\bibinfo {title} {A variational eigenvalue solver on a photonic quantum
-  processor},\ }\href {https://doi.org/10.1038/ncomms5213} {\bibfield
-  {journal} {\bibinfo  {journal} {Nature Communications}\ }\textbf {\bibinfo
-  {volume} {5}},\ \bibinfo {pages} {4213} (\bibinfo {year} {2014})}\BibitemShut
   {NoStop}%
 \bibitem [{\citenamefont {Cerezo}\ \emph {et~al.}(2021)\citenamefont {Cerezo},
   \citenamefont {Arrasmith}, \citenamefont {Babbush}, \citenamefont {Benjamin},
@@ -163,38 +167,6 @@
   {journal} {Physical Review X}\ }\textbf {\bibinfo {volume} {11}},\ \bibinfo
   {pages} {041039} (\bibinfo {year} {2021})},\ \Eprint
   {https://arxiv.org/abs/2010.00215} {arXiv:2010.00215} \BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Ross}\ and\ \citenamefont
-  {Selinger}(2016)}]{ross2016optimal}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {N.~J.}\ \bibnamefont
-  {Ross}}\ and\ \bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
-  {Selinger}},\ }\bibfield  {title} {\bibinfo {title} {Optimal ancilla-free
-  {Clifford}+{T} approximation of {Z}-rotations},\ }\href
-  {https://doi.org/10.26421/qic16.11-12-1} {\bibfield  {journal} {\bibinfo
-  {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
-  {16}},\ \bibinfo {pages} {901} (\bibinfo {year} {2016})},\ \Eprint
-  {https://arxiv.org/abs/1403.2975} {arXiv:1403.2975 [quant-ph]} \BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Bravyi}\ and\ \citenamefont
-  {Kitaev}(2005)}]{bravyi2005magic}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {S.}~\bibnamefont
-  {Bravyi}}\ and\ \bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
-  {Kitaev}},\ }\bibfield  {title} {\bibinfo {title} {Universal quantum
-  computation with ideal {Clifford} gates and noisy ancillas},\ }\href
-  {https://doi.org/10.1103/PhysRevA.71.022316} {\bibfield  {journal} {\bibinfo
-  {journal} {Physical Review A}\ }\textbf {\bibinfo {volume} {71}},\ \bibinfo
-  {pages} {022316} (\bibinfo {year} {2005})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Litinski}(2019{\natexlab{a}})}]{litinski2019magic}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
-  {Litinski}},\ }\bibfield  {title} {\bibinfo {title} {Magic state
-  distillation: Not as costly as you think},\ }\href
-  {https://doi.org/10.22331/q-2019-12-02-205} {\bibfield  {journal} {\bibinfo
-  {journal} {Quantum}\ }\textbf {\bibinfo {volume} {3}},\ \bibinfo {pages}
-  {205} (\bibinfo {year} {2019}{\natexlab{a}})},\ \Eprint
-  {https://arxiv.org/abs/1905.06903} {arXiv:1905.06903 [quant-ph]} \BibitemShut
-  {NoStop}%
 \bibitem [{\citenamefont {Amy}\ \emph {et~al.}(2014)\citenamefont {Amy},
   \citenamefont {Maslov},\ and\ \citenamefont {Mosca}}]{amy2014tdepth}%
   \BibitemOpen
@@ -405,6 +377,34 @@
   {volume} {28}\ (\bibinfo {year} {2014})\ pp.\ \bibinfo {pages} {654--668},\
   \Eprint {https://arxiv.org/abs/1309.0647} {arXiv:1309.0647 [cs.DS]}
   \BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Farhi}\ \emph {et~al.}(2014)\citenamefont {Farhi},
+  \citenamefont {Goldstone},\ and\ \citenamefont {Gutmann}}]{farhi2014qaoa}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {E.}~\bibnamefont
+  {Farhi}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {Goldstone}},\
+  and\ \bibinfo {author} {\bibfnamefont {S.}~\bibnamefont {Gutmann}},\
+  }\href@noop {} {\bibinfo {title} {A quantum approximate optimization
+  algorithm}} (\bibinfo {year} {2014}),\ \Eprint
+  {https://arxiv.org/abs/1411.4028} {arXiv:1411.4028 [quant-ph]} \BibitemShut
+  {NoStop}%
+\bibitem [{\citenamefont {Peruzzo}\ \emph {et~al.}(2014)\citenamefont
+  {Peruzzo}, \citenamefont {McClean}, \citenamefont {Shadbolt}, \citenamefont
+  {Yung}, \citenamefont {Zhou}, \citenamefont {Love}, \citenamefont
+  {Aspuru-Guzik},\ and\ \citenamefont {O'Brien}}]{peruzzo2014vqe}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {A.}~\bibnamefont
+  {Peruzzo}}, \bibinfo {author} {\bibfnamefont {J.}~\bibnamefont {McClean}},
+  \bibinfo {author} {\bibfnamefont {P.}~\bibnamefont {Shadbolt}}, \bibinfo
+  {author} {\bibfnamefont {M.-H.}\ \bibnamefont {Yung}}, \bibinfo {author}
+  {\bibfnamefont {X.-Q.}\ \bibnamefont {Zhou}}, \bibinfo {author}
+  {\bibfnamefont {P.~J.}\ \bibnamefont {Love}}, \bibinfo {author}
+  {\bibfnamefont {A.}~\bibnamefont {Aspuru-Guzik}},\ and\ \bibinfo {author}
+  {\bibfnamefont {J.~L.}\ \bibnamefont {O'Brien}},\ }\bibfield  {title}
+  {\bibinfo {title} {A variational eigenvalue solver on a photonic quantum
+  processor},\ }\href {https://doi.org/10.1038/ncomms5213} {\bibfield
+  {journal} {\bibinfo  {journal} {Nature Communications}\ }\textbf {\bibinfo
+  {volume} {5}},\ \bibinfo {pages} {4213} (\bibinfo {year} {2014})}\BibitemShut
+  {NoStop}%
 \bibitem [{\citenamefont {B{\"o}ckenhauer}\ \emph {et~al.}(2014)\citenamefont
   {B{\"o}ckenhauer}, \citenamefont {Hromkovi{\v{c}}}, \citenamefont {Komm},
   \citenamefont {Krug}, \citenamefont {Smula},\ and\ \citenamefont
@@ -447,6 +447,28 @@
   {https://doi.org/10.1007/s00453-022-00944-w} {\bibfield  {journal} {\bibinfo
   {journal} {Algorithmica}\ }\textbf {\bibinfo {volume} {84}},\ \bibinfo
   {pages} {1916} (\bibinfo {year} {2022})}\BibitemShut {NoStop}%
+\bibitem [{\citenamefont {Kliuchnikov}\ \emph {et~al.}(2013)\citenamefont
+  {Kliuchnikov}, \citenamefont {Maslov},\ and\ \citenamefont
+  {Mosca}}]{kliuchnikov2013fast}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.}~\bibnamefont
+  {Kliuchnikov}}, \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
+  {Maslov}},\ and\ \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
+  {Mosca}},\ }\bibfield  {title} {\bibinfo {title} {Fast and efficient exact
+  synthesis of single-qubit unitaries generated by {Clifford} and {T} gates},\
+  }\href {https://doi.org/10.26421/QIC13.7-8-4} {\bibfield  {journal} {\bibinfo
+   {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
+  {13}},\ \bibinfo {pages} {607} (\bibinfo {year} {2013})}\BibitemShut
+  {NoStop}%
+\bibitem [{\citenamefont {Selinger}(2015)}]{selinger2015efficient}%
+  \BibitemOpen
+  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
+  {Selinger}},\ }\bibfield  {title} {\bibinfo {title} {Efficient {Clifford}+{T}
+  approximation of single-qubit operators},\ }\href
+  {https://doi.org/10.26421/QIC15.1-2-10} {\bibfield  {journal} {\bibinfo
+  {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
+  {15}},\ \bibinfo {pages} {159} (\bibinfo {year} {2015})}\BibitemShut
+  {NoStop}%
 \bibitem [{sup()}]{supplement}%
   \BibitemOpen
   \href@noop {} {}\bibinfo {note} {See Supplemental Material for the record
@@ -691,28 +713,6 @@
   {\bibinfo  {journal} {Quantum Information and Computation}\ }\textbf
   {\bibinfo {volume} {6}},\ \bibinfo {pages} {81} (\bibinfo {year}
   {2006})}\BibitemShut {NoStop}%
-\bibitem [{\citenamefont {Kliuchnikov}\ \emph {et~al.}(2013)\citenamefont
-  {Kliuchnikov}, \citenamefont {Maslov},\ and\ \citenamefont
-  {Mosca}}]{kliuchnikov2013fast}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {V.}~\bibnamefont
-  {Kliuchnikov}}, \bibinfo {author} {\bibfnamefont {D.}~\bibnamefont
-  {Maslov}},\ and\ \bibinfo {author} {\bibfnamefont {M.}~\bibnamefont
-  {Mosca}},\ }\bibfield  {title} {\bibinfo {title} {Fast and efficient exact
-  synthesis of single-qubit unitaries generated by {Clifford} and {T} gates},\
-  }\href {https://doi.org/10.26421/QIC13.7-8-4} {\bibfield  {journal} {\bibinfo
-   {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
-  {13}},\ \bibinfo {pages} {607} (\bibinfo {year} {2013})}\BibitemShut
-  {NoStop}%
-\bibitem [{\citenamefont {Selinger}(2015)}]{selinger2015efficient}%
-  \BibitemOpen
-  \bibfield  {author} {\bibinfo {author} {\bibfnamefont {P.}~\bibnamefont
-  {Selinger}},\ }\bibfield  {title} {\bibinfo {title} {Efficient {Clifford}+{T}
-  approximation of single-qubit operators},\ }\href
-  {https://doi.org/10.26421/QIC15.1-2-10} {\bibfield  {journal} {\bibinfo
-  {journal} {Quantum Information and Computation}\ }\textbf {\bibinfo {volume}
-  {15}},\ \bibinfo {pages} {159} (\bibinfo {year} {2015})}\BibitemShut
-  {NoStop}%
 \bibitem [{\citenamefont {Gheorghiu}\ \emph {et~al.}(2022)\citenamefont
   {Gheorghiu}, \citenamefont {Mosca},\ and\ \citenamefont
   {Mukhopadhyay}}]{gheorghiu2022tcount}%

@@ -90,35 +90,33 @@ School of Artificial Intelligence, Xidian University, Xi'an 710071, China}
 \fi
 
 \begin{abstract}
-Time-dependent schedules split the angle of each rotation in a commuting
-layer across many rounds, and randomized compiling re-signs the pieces;
-when the per-round coefficients vary freely, no single instruction
-reveals the angle.  We ask what a compiler that sees only the resulting
-instruction stream must pay to merge the pieces into one rotation
-per term.  For a contiguous layer of $m$ independent rotations on an
-accuracy-$\epsilon$ grid, we prove that any compiler that is correct on
-every such stream and reads it in forward passes must spend about
-$m\log_2(1/\epsilon)$ bits.  They are counted as output committed while
-reading the earlier rounds plus state carried into the last round on each
-pass.  A one-pass compiler that emits one aggregated rotation per term
-attains this to leading order, and so does a multipass compiler that
-merges a different block of terms on each pass.  A one-pass stream
-optimizer with a much smaller buffer must emit unmerged output early.  Memory and early output are not always
-interchangeable.  Suppose $k$ of the $m$ terms, chosen at random, are
-split over two rounds, and the compiler emits all their first-round
-rotations before the second round, where they are applied.  That prefix
-then needs on average at least $\log_2\binom{m}{k}$ extra bits if each record must
-address its term, and a smaller amount, still linear in $k$ for fixed
-$k/m<1$, if it need only implement the rotations.  A prefix buffered
-until the next round is read need not pay extra.  Independently of the
-bound, on a four-qubit benchmark that repeats one diagonal layer, under
-one disclosed synthesis and surface-code model, Qiskit's highest preset
-optimization level, given the pre-lowered circuit, needs 385--1{,}753
-times the logical $T$ states of our compiler's output from the unlowered
-circuit, which merges the repetitions but not the decomposition of each
-controlled phase; the ratio grows with the number of repetitions.
-TKET's PauliSimp, also given a pre-lowered circuit, merges across that
-decomposition too and needs about half as many as ours.
+Gate synthesis starts from a known rotation angle. Time-dependent
+schedules with freely varying coefficients can instead split each rotation
+angle in a commuting layer into pieces arriving in successive rounds. We
+ask what a compiler reading the pieces in order, without being given the
+merged layer, must hold in memory or commit as output to merge them. For
+one rotation in two rounds, it must hold the first piece or emit output
+carrying it. Take $m$ rotations about independent $Z$-type Pauli axes,
+with angles on a grid of $K_\epsilon=\Theta(1/\epsilon)$ values at
+accuracy $\epsilon$. We prove that no compiler beats this bookkeeping: for
+a deterministic one-pass compiler that is always correct, output committed
+before the last round plus memory entering it reach $m\log_2K_\epsilon$
+bits on some input. With $p$ forward passes and failure probability
+$\delta<1/2$, this holds in expectation with memory counted $p$ times and
+a factor $1-\delta$, up to lower-order terms. At $\delta=0$ and for a
+fixed number of rounds, one pass keeping running sums attains it to
+leading order. The bits are cheap (41~kB for $m=10^4$,
+$\epsilon=10^{-10}$) and the proof is short; the result is a conservation
+law: information not held must already be written. A one-pass stage with
+less memory must commit the shortfall early, as output independent of the
+merged angles if the last pieces vary freely. Executed before the next
+round is read, committed output costs more. Split a random $k$ of the $m$
+rotations over two rounds, with $k/m\in(0,1)$ fixed and one output code
+for every pattern: executing their first pieces costs at least
+$\log_2\binom{m}{k}$ extra bits on average if each instruction names its
+rotation, and fewer, still linear in $k$, if it only implements them,
+while output applied later need not. Whether a production pipeline sends
+such streams to a memory-bounded stage, forcing early commitment, is open.
 \end{abstract}
 
 \ifdefined\PRRSubmissionVersion
@@ -128,197 +126,296 @@ decomposition too and needs about half as many as ours.
 \section{Introduction}
 \label{sec:introduction}
 
-Two standard steps of a fault-tolerant software stack can split rotation
-angles.  A time-dependent schedule of a commuting Hamiltonian, or a block
-of consecutive commuting layers with independent per-term
-parameters~\cite{farhi2014qaoa,herrman2022multiangle,peruzzo2014vqe,cerezo2021variational,childs2021trotter},
-applies an accumulated phase over several contiguous rounds, and when the
-per-round coefficients vary freely no single round reveals the total angle
-of a phase term.  Randomized compiling then dresses each round with random
-Pauli gates, so that coherent errors average into stochastic Pauli
+Gate synthesis for a fault-tolerant quantum computer starts from a known
+angle.  At accuracy $\epsilon$ the Ross--Selinger algorithm approximates a
+rotation $R_Z(\theta)=e^{-i\theta Z/2}$ by a Clifford+$T$ circuit with
+about $3\log_2(1/\epsilon)$ $T$ gates, roughly 30 at
+$\epsilon=10^{-3}$~\cite{ross2016optimal}, and every $T$ gate consumes a
+distilled magic state~\cite{bravyi2005magic,litinski2019magic}.  Earlier
+steps of a software stack, however, can deliver an angle in pieces.  A
+time-dependent schedule of a commuting Hamiltonian, or a block of
+consecutive commuting layers with independent per-term
+parameters~\cite{herrman2022multiangle,cerezo2021variational,childs2021trotter},
+applies the phase of each term over several contiguous rounds, and when
+the per-round coefficients vary freely no single round reveals the total
+angle.  Randomized compiling then dresses each round with random Pauli
+gates, so that coherent errors average into stochastic Pauli
 noise~\cite{wallman2016noise,hashim2021randomized}; for a $Z$-type
-rotation, conjugation by a random Pauli flips the sign of its angle.  Both
-steps are correct and useful, and together they leave the total angle
-spread over many re-signed instructions (\cref{fig:intro-dispersal}a).
-Standard QAOA and VQE layers, and generic Trotter steps, are separated by
-non-commuting layers and do not by themselves form such blocks.
-
-Whether the pieces are merged before gate synthesis matters for
-fault-tolerant cost.  At accuracy $\epsilon$ a generic rotation costs about
-$3\log_2(1/\epsilon)$ $T$ gates, roughly 30 at
-$\epsilon=10^{-3}$~\cite{ross2016optimal}, every $T$ gate consumes a
-distilled magic state~\cite{bravyi2005magic,litinski2019magic}, and a term
-left in $r$ pieces is synthesized $r$ times.  Merging commuting rotations
-is accordingly standard: phase folding and phase-polynomial
-methods~\cite{amy2014tdepth,nam2018automated,amy2019cnot,amy2025relational,albarghouthi2026lineartime},
-Pauli-gadget and ZX
-rewriting~\cite{cowtan2020phase,kissinger2020reducing,vandewetering2025optimal},
-and the Hamming-weight phasing of fault-tolerant resource
-estimates~\cite{gidney2018halving,kivlichan2020improved} all exploit
-commutation.  These methods assume an optimizer that sees, or can rebuild,
-a global description of the layer.  Some compilation instead runs
-downstream of the steps that dispersed it: a transpiler service that
-receives a circuit already lowered to standard gates, for instance as
+rotation, conjugation by a random Pauli that anticommutes with its axis
+flips the sign of its angle.  We
+call a layer delivered in such pieces \emph{dispersed}.  A term left in
+$r$ pieces is synthesized $r$ times, so the pieces should be merged first.
+Passes that see the whole layer exploit commutation routinely: phase
+folding and phase-polynomial
+methods~\cite{amy2014tdepth,nam2018automated,amy2019cnot,amy2025relational,albarghouthi2026lineartime}
+and Pauli-gadget and ZX
+rewriting~\cite{cowtan2020phase,kissinger2020reducing,vandewetering2025optimal}
+merge commuting rotations, and fault-tolerant resource estimates use
+Hamming-weight phasing~\cite{gidney2018halving,kivlichan2020improved}.
+Some compilation, though, runs downstream of the steps that split the
+angles and sees only the resulting instruction stream: a transpiler
+service that receives a circuit already \emph{lowered}, that is,
+translated into a standard gate set, for instance as
 OpenQASM~\cite{cross2022openqasm}; a vendor pass that post-processes an
 emitted instruction stream; or the classical control electronics, which
 process the stream in real time and track Pauli gates in a
-frame~\cite{riesebos2017pauli}.  We ask what a compiler in this position
-must pay to merge the pieces: how much information it must hold between
-rounds, and what it costs to commit output instead.
+frame~\cite{riesebos2017pauli}.  Such a compiler meets the pieces of an
+angle before it knows the angle.  We ask how much information it must
+keep in memory, or commit as output in advance, in order to merge them.
+
+The simplest case has one rotation and two rounds.  Its angle
+$\theta=\theta_1+\theta_2$ is a point of a grid of $Q$ angles; $\theta_1$
+arrives in the first round and $\theta_2$ in the second.  When $\theta_1$
+is uniform on the grid and independent of $\theta$, the first piece says
+nothing about the angle.  A compiler that emits the merged rotation
+$R_Z(\theta)$, and so synthesizes it once, must hold $\theta_1$ until
+$\theta_2$ arrives, which takes $\log_2Q$ bits of memory.  A compiler that
+holds nothing must commit, at once, output that carries $\theta_1$; as a
+circuit this is in effect $R_Z(\theta_1)$ up to a fixed unitary, and with
+$R_Z(\theta_2)$ emitted later there are two rotations to synthesize instead
+of one.  In between, it can hold part
+of $\theta_1$ and emit a rotation that carries the rest.  Output is
+\emph{committed} once written: it is never revised.  Our first result is
+that no compiler that is correct on every such stream escapes this
+bookkeeping: at the boundary before the last round, which we call the
+\emph{cut}, the information about the earlier pieces that the merged
+output needs is either held or already committed
+(\cref{fig:intro-dispersal}b)---exactly so for a deterministic one-pass
+compiler that is always correct, and up to the corrections of \cref{eq:frontier} below
+otherwise.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\columnwidth]{figures/intro_dispersal_currencies.pdf}
 \caption{Dispersal and the two ways to undo it.  (a) A diagonal cost layer
-digitized under a schedule that varies each grid-rounded edge coefficient
-freely across $r$ contiguous rounds (a lowering we construct for a
-multi-angle QAOA cost layer) is optionally sign-randomized and reaches a
-downstream compiler as $r$ rounds of grid residues; no record and no
-prefix that ends before the last round determines an edge total $x_j$.
-The bounds count $\mathbb F_2$-independent edge terms, $|V|-1$ of them for
-a connected graph.  A standard QAOA layer, in which every round rescales
-one weight vector, is not such a stream, and neither is a
-controlled-power ladder lowered exactly (bottom), whose first round fixes
-the total.  Boxes marked C are Clifford records that permute the
-generators; the mixer layers bound the block.  (b) At the boundary before
-the last round, the information about earlier rounds either crosses as
-compiler state or has already been committed as output.  The
-$\log_2\binom{m}{k}$ toll printed in (b) is the record-level one;
-commitment that need only implement the rotations pays a smaller toll,
-and buffered commitment pays none.}
+is digitized under a schedule that varies each grid-rounded edge
+coefficient freely across $r$ contiguous rounds (a lowering we construct
+for a multi-angle QAOA cost layer), is optionally sign-randomized, and
+reaches a downstream compiler as $r$ rounds of pieces on the angle grid;
+no single instruction, and no part of the stream that ends before the last
+round, determines an edge total $x_j$.  The bounds count independent edge
+terms, the $|V|-1$ edges of a spanning tree for a connected graph.  A
+standard QAOA layer, in which every round rescales one weight vector, is
+not such a stream, and neither is a controlled-power ladder lowered
+exactly (bottom), whose first round fixes the total.  Boxes marked C are
+Clifford gates that permute the generators; the mixer layers bound the
+block.  (b) At the cut, the boundary before the last round, the
+information about earlier rounds either crosses as compiler memory
+(``crossing state'') or has already been committed as output
+(\cref{eq:frontier}).  The extra $\log_2\binom{m}{k}$ bits printed in (b),
+the commitment toll of \cref{prop:commitment-toll}, are paid by committed
+output that is executed at the cut and names the term of each
+instruction; executed output that need only implement the rotations pays a
+smaller toll, and output applied only after the last round is read need
+not pay.}
 \label{fig:intro-dispersal}
 \end{figure}
 
-Our first result answers this question for a commuting layer of $m$
-independent $Z$-type rotations whose angles lie on an
-$\epsilon$-calibrated grid and arrive split over $r$ rounds
-(\cref{fig:intro-dispersal}b).  Any compiler that is correct on every such
-stream, makes at most $p$ forward scans, and fails with probability at
-most $\delta<1/2$ obeys
+In general a commuting layer has $m$ rotations
+$R_{P_j}(\theta_j)=e^{-i\theta_jP_j/2}$ whose axes $P_j$ are products of
+Pauli $Z$ operators, and we require the axes to be \emph{independent}: no
+product of a nonempty subset of them is the identity.  Single-qubit
+rotations on distinct qubits always qualify; the two-qubit terms $Z_uZ_v$ of a graph qualify
+exactly when the edges form a forest, so a connected graph contributes the
+$|V|-1$ terms of a spanning tree.  Each angle is a multiple of $2\pi/Q$.
+At accuracy $\epsilon$ we take $Q=K_\epsilon$, the largest number of
+rotations about one axis that are pairwise $4\epsilon$ apart in operator
+norm up to a global phase, so that an output within $\epsilon$ of the
+layer determines every angle with room to spare; $K_\epsilon=\Theta(1/\epsilon)$,
+and $K_\epsilon=785$ at $\epsilon=10^{-3}$ (\cref{cor:w1-epsilon-cyclic}).
+The angles arrive split over $r$ contiguous rounds, each round carrying
+one piece of every angle (\cref{fig:intro-dispersal}a), and the compiler
+reads this stream from left to right, possibly in several forward passes,
+each re-delivered by the source.  Its \emph{memory} $S$ is everything it
+carries across the cut: RAM, caches, random seeds, any retained copy of
+the input, and any intermediate representation---whatever a compiler
+restarted at the cut would need.  Formally it is the length of a restart
+snapshot, in the worst case over inputs and in expectation over the
+compiler's randomness, maximized over the times the compiler crosses the
+cut: forward once in each pass, and backward when it rewinds for the next
+pass.  Rebuilding a global phase table from the stream is therefore
+allowed but paid for.  Its \emph{committed output} $\overline A_p$ is the
+number of output bits written while the earlier rounds are read, summed
+over passes, in the same worst-case expectation.
+
+Our first result (\cref{thm:w1-unified-frontier}) states the bookkeeping
+in full.  Any compiler that is correct within $\epsilon$, with
+probability at least $1-\delta$ for some $\delta<1/2$, on every such stream
+and that makes at most $p$ forward passes obeys
 \begin{equation}\label{eq:frontier}
  \overline A_p+pS\;\geq\;(1-\delta)\,m\log_2K_\epsilon-h_2(\delta)
- -\lceil\log_2(p+1)\rceil
+ -\lceil\log_2(p+1)\rceil,
 \end{equation}
-(\cref{thm:w1-unified-frontier}), where $h_2$ is the binary entropy
-function.  Here $K_\epsilon=\Theta(1/\epsilon)$ is
-the number of angles of the grid, which is also the largest number of
-rotations about a common axis that are pairwise $4\epsilon$-separated;
-$K_\epsilon=785$ at $\epsilon=10^{-3}$.  $\overline A_p$ is the expected
-number of output bits committed while the earlier rounds are scanned,
-summed over passes, and $S$ caps the state carried across a crossing
-between the earlier rounds and the last; of the $2p-1$ crossings that $p$
-forward scans make, only the $p$ forward ones enter.  $S$ charges every
-channel through which a compiler restarted at a crossing could
-resume---RAM, caches, random seeds, any retained copy of the input, and
-any intermediate representation---so rebuilding a global phase table is
-allowed but paid for.  The final output alone also needs
-$(1-\delta)m\log_2K_\epsilon-h_2(\delta)$ bits.  At $\delta=0$, a one-pass
-compiler that keeps the running sums and emits one aggregated rotation per
-term attains \cref{eq:frontier} to leading order, and so does a $p$-pass
-compiler that merges a different block of terms on each pass, as long as
-$p$ is small compared with $m/\log m$; a compiler given the layer in
-aggregated form needs only $O(\log m\cdot\log(1/\epsilon))$ bits of state
+where $h_2$ is the binary entropy function.  The memory is counted $p$
+times because each pass crosses the cut forward once; the $p-1$ backward
+crossings do not enter.  For one pass and a deterministic compiler that is
+always correct, the committed output plus the memory at the cut is at
+least $\lceil m\log_2K_\epsilon\rceil$ bits on some input
+(\cref{thm:w1-one-pass-mask}).  The final output alone also needs
+$(1-\delta)m\log_2K_\epsilon-h_2(\delta)$ bits in expectation.  At
+$\delta=0$ and for a fixed number of rounds, \cref{eq:frontier} is
+attained to leading order by a one-pass compiler that keeps the running
+sums and emits one merged rotation per term, and by a $p$-pass compiler
+that merges a different block of terms on each pass, as long as $p$ is
+small compared with $m/\log m$; a compiler given the merged layer instead needs only
+$O(\log m\cdot\log(1/\epsilon))$ bits of memory
 (\cref{prop:w1-block-hybrid,prop:w1-semantic-upper}).
 
-Per term the price is $\log_2K_\epsilon\approx9.6$ bits at
-$\epsilon=10^{-3}$.  What \cref{eq:frontier} fixes is where those bits
-must live, and this is where dispersal enters.  The inequality would hold
-even if the last round were known in advance, but output written before
-the last round arrives cannot yet contain the merged angles.  A one-pass
-stream optimizer whose buffer is much smaller than $m\log_2K_\epsilon$
-bits must therefore commit about that much unmerged output early, and a
-deferred compiler, which commits nothing early, must carry all of it
-across the crossings (\cref{thm:w1-one-pass-mask}).  The proof is a
+That merging requires remembering the earlier pieces is intuitive, and
+\cref{eq:frontier} sets the expected price, $\log_2K_\epsilon\approx9.6$
+bits per term at $\epsilon=10^{-3}$.  These bits are cheap: for $m=10^4$
+rotations at $\epsilon=10^{-10}$ they come to about 41~kB, and we do not
+claim that classical memory is scarce.  The proof is short as well, a
 standard multipass streaming
 argument~\cite{alon1999space,guha2008tight,kushilevitz1997communication},
 akin to streaming with a read-only input and a write-only
-output~\cite{francois2014unidirectional}; what is specific to compilation
-is the fooling family and the accounting.  When the grid-rounded
-coefficients vary freely from round to round, time-dependent schedules and
-layerwise-parameterized blocks can emit exactly such fooling streams, with
-no added secret sharing.  Randomized compiling keeps them fooling streams
-and does not create the dispersal; in frame-tracked form the pending Pauli
-frame is itself $m$ bits that must cross or be committed, although a
-compiler that folds each sign into its stored residue pays nothing beyond
-\cref{eq:frontier}
-(\cref{prop:physical-instantiation,prop:frame-cross-cut}).
+output~\cite{francois2014unidirectional}.  Its quantum ingredients are
+that commuting rotations add and that the target unitaries are exactly
+separated (\cref{thm:w1-exact-separation}), which turns the accuracy
+$\epsilon$ into the count $K_\epsilon$; what is specific to compilation is
+the family of hard streams and the accounting of memory.  The inequality
+would hold even if the last round were known in advance: the
+$m\log_2K_\epsilon$ bits are the information in the earlier pieces that the
+merged output needs.  What \cref{eq:frontier} adds is that the price
+cannot be avoided, only paid in one of two currencies: it holds for
+randomized compilers, for any number of forward passes, and however the
+memory is serialized as a self-delimiting bit string that records how
+much output has been emitted, and the only
+alternative to holding a bit is to have committed it.  The two currencies
+differ in what they can carry.  Output committed before the last round is
+read is a function of the earlier pieces and the compiler's randomness,
+and when the last pieces vary freely it cannot depend on the merged
+angles.  A one-pass compiler whose memory is much smaller than
+$m\log_2K_\epsilon$ bits must therefore commit about that much output that
+does not depend on the merged angles, and a compiler that commits nothing
+early must carry all of it across the cut (\cref{thm:w1-one-pass-mask}).
+We therefore read \cref{eq:frontier} as a conservation law for
+information: what is not held at the cut must have been written before
+it.  Where the interface allows, the way around it is a familiar design
+rule---lower late, and keep phase semantics until the coefficients have
+been merged---since a compiler given the merged layer needs only
+$O(\log m\cdot\log(1/\epsilon))$ bits of memory.  \Cref{eq:frontier} prices
+departures from that rule, and its practical content concerns compiler
+stages that depart from it: pipelines that lower or synthesize each piece as it appears,
+without a merging pass, or that pass their output on through a small
+buffer.
 
-\Cref{eq:frontier} charges committed output and carried state at par.  Our
-second result shows when they are not interchangeable.  Take a two-round
-stream in which only $k$ of the $m$ terms are dispersed, the $k$ drawn
-uniformly at random so that one compiler and one output code must serve
-every pattern, and suppose the compiler writes the first-round
-records of all $k$ terms before the boundary and that this prefix is
-applied there, before the next round is read---as in a control stack that
-streams instructions to the device.  If each record must address its term,
-the prefix needs on average at least $\log_2\binom{m}{k}$ bits beyond its
-payload, about $h_2(k/m)/(k/m)$ bits per committed term, which a deferred
-compiler does not pay (\cref{prop:commitment-toll}).  If the prefix need
-only implement the first-round rotations, a smaller toll remains, still
-linear in $k$: for fixed $\eta=k/m<1$ its rate is
-$h_2(\eta(1-1/Q))/\eta-h_2(1/Q)$ bits per committed term, where $Q$ is the
-number of grid angles: at $k=m/2$ this is $1.99$ against $2$ on the
-$\epsilon=10^{-3}$ grid ($Q=K_\epsilon=785$) and $0.92$ against $2$ on
-the coarse grid $Q=3$ (\cref{cor:unitary-toll}).  A compiler that writes the same content
-irrevocably but applies it only after reading on pays nothing extra, so
-the toll requires the prefix to be executed at the cut; irrevocability
-alone does not create it.  It resembles the advice costs of online
-algorithms~\cite{bockenhauer2014string,boyar2017online} and parallels
-relaxed-irrevocability models of online
+Such streams can arise from standard mechanisms, under one hypothesis that
+carries the weight: the grid-rounded coefficients of the earlier rounds
+must vary freely, and for the reading that early output cannot depend on
+the merged angles, so must those of the last round.  Then time-dependent schedules and layerwise-parameterized
+blocks can emit streams of exactly the kind the proof uses, with no added
+secret sharing, and randomized compiling keeps them of that kind but does
+not create the dispersal (\cref{prop:physical-instantiation}).  If
+independent uniform random signs are tracked in a classical Pauli frame instead of folded into
+the pieces, the pending frame is itself $m$ bits that must cross the cut or
+be committed, although a compiler that folds each sign into the piece it
+stores pays nothing beyond \cref{eq:frontier}
+(\cref{prop:frame-cross-cut}).  The bounds thus cover commuting $Z$-type
+rotations with independent axes, rounds that are contiguous up to Clifford
+gates that permute the axes (\cref{lem:clifford-interleaving}), freely
+varying earlier pieces, and compilers that see the stream after scheduling,
+randomization, and lowering and read it in forward passes.  Standard
+QAOA~\cite{farhi2014qaoa} and VQE~\cite{peruzzo2014vqe} layers, and generic
+Trotter steps, are separated by non-commuting
+layers and do not by themselves form such blocks, and a standard QAOA cost
+layer, in which every round rescales one weight vector, does not vary its
+pieces freely.  Non-commuting interleavings, reverse scans, uncharged
+random access to the input, and output that is not written in a fixed
+prefix-free code lie outside the bounds, and a compiler that
+sees the layer before scheduling and lowering escapes them.
+
+\Cref{eq:frontier} charges committed output and memory at par.  Our second
+result shows when they are not interchangeable, and it turns on when
+committed output is applied.  We call committed output \emph{executed} if
+it is applied at the cut, before the next round is read, as in a control
+stack that streams instructions to the device, and \emph{buffered} if it
+is written irrevocably but applied only after the compiler has read on.
+Take a two-round stream in which only $k$ of the $m$ terms are split, the
+$k$ drawn uniformly at random and their first-round pieces and signs
+uniform, and require one compiler and one output code to serve every
+split pattern.  Suppose the compiler commits the first-round pieces of all
+$k$ split terms and executes them at the cut.  If each committed
+instruction names its term, the committed output needs on average at least
+$\log_2\binom{m}{k}$ bits beyond the bits of the pieces and signs
+themselves, about $h_2(k/m)/(k/m)$ bits per committed term, which a
+compiler that commits nothing early does not pay
+(\cref{prop:commitment-toll}).  We call this extra cost the
+\emph{commitment toll}.  If the output need only implement the
+first-round rotations, a smaller toll remains, still linear in $k$: for
+fixed $\eta=k/m<1$ and $m\to\infty$ its rate is $h_2(\eta(1-1/Q))/\eta-h_2(1/Q)$ bits per
+committed term, where $Q$ is the number of grid angles.  At $k=m/2$ this
+is $1.99$ bits on the $\epsilon=10^{-3}$ grid ($Q=K_\epsilon=785$) and
+$0.92$ on the coarse grid $Q=3$, compared with $2$ bits when each
+instruction names its term (\cref{cor:unitary-toll}).  The difference
+comes from zero pieces, which act as the identity: executed rotations need
+not reveal which split terms have a zero first piece.  (That a piece and
+its sign can be negated together without changing the rotation lowers the
+payload, from $\log_2(2Q)$ to $\log_2Q$ bits per term, not the toll.)
+Buffered output need not pay extra (for $k$ and $m-k$ both proportional to
+$m$), so the toll requires the output to be executed at the cut;
+irrevocability alone does not create it.  The toll resembles the advice
+costs of online algorithms~\cite{bockenhauer2014string,boyar2017online}
+and parallels relaxed-irrevocability models of online
 computation~\cite{boyar2022relaxing}.
 
-A software model of the two-round stream with $Q=3$ and binary
-aggregates, which we call the masked-share device (each binary aggregate
-is hidden by its two shares until the second round), makes both results
-concrete; its state at the cut is serialized and checked by restarting
-from it.  As the dispersed fraction of a layer varies, the state of a
-deferred compiler in this model grows within 5\% of $\log_23+1$ bits per
-dispersed term at $m=32$, 64, and 128: its serializer stores each residue
-and its frame bit separately, one bit above the proven floor of
-$\log_23$ (\cref{fig:eta-sweep}).  Under a preregistered
-protocol, an encoder that ranks the dispersal pattern attains
-$\log_2\binom{m}{k}/k$ to within 0.06 bits per term over a 16-fold range
-of $m$, and the buffered control pays zero (\cref{fig:commit-toll}).
-These are constructive checks of a source-coding bound, not tests that
-could have failed, and two preregistered attempts to detect the toll in
-Qiskit and TKET output did not meet their design premise
+We make both results concrete on a software model of the two-round stream
+with $Q=3$ grid angles and binary merged angles, which we call the
+masked-share device (each merged angle is hidden by its two pieces until
+the second round); its memory at the cut is serialized and checked by
+restarting from it.  At $m=32$, 64, and 128, the memory of a compiler
+that commits nothing early grows with the number of split terms at the
+rate of its serializer, $\log_23+1$ bits per split term to within 5\%,
+one bit above the proven floor of $\log_23$ (\cref{fig:eta-sweep}).
+Under a preregistered protocol, an executed encoder that ranks the split
+pattern pays $\log_2\binom{m}{k}/k$ bits per term above that memory, to
+within 0.06 bits over the preregistered analysis cells, which span a
+16-fold range of $m$, while the buffered control
+pays zero (\cref{fig:commit-toll}).  These are constructive checks of a
+source-coding bound, not tests that could have failed.  Two preregistered
+attempts to detect the toll in Qiskit and TKET output failed: the first
+never varied the address width, and in the second neither tool emits a
+round-major committed stream, so its design premise was not met
 (\cref{sec:commitment}).
 
-For external toolchains we report behavior.  Tools that rebuild a global
-representation are not defeated by dispersal: on matched flat
-representations of a fixed-modulus target, including a masked
+For external toolchains we report behavior only.  Tools that rebuild a
+global representation are not defeated by dispersal: on matched
+instruction-stream forms of a fixed-modulus layer, including a masked
 modular-share stream, PyZX and TKET's PauliSimp (in its recommended native
-configuration) reach one rotation per active term.  The bounds price that
-rebuild in state; they do not forbid it.  We also propagate rotation
-counts through checked Clifford+$T$ synthesis and two surface-code
-profiles under a common error budget (\cref{sec:ft-consequences}).  On a
-four-qubit benchmark that repeats one diagonal layer, Qiskit's
-optimization level~3, given the pre-lowered circuit, keeps about 12
-rotations per repetition, while our reference compiler, a
-representation-aware pass in the Unitary Compiler Collection (UCC), given
-the unlowered circuit, keeps 22 in total.  Across 48 settings at each of two sizes, Qiskit's
-output needs 385--1{,}753 times the logical $T$ states of ours, a ratio
-that grows with the number of repetitions.  Our reference merges the
-repetitions but keeps the three phase terms into which each controlled
-phase decomposes (a full merge keeps 10); TKET's PauliSimp, given the
-pre-lowered circuit, merges those too and needs 0.44--0.54 times our $T$
-states.  The inputs differ between pipelines and the benchmark repeats a
-layer rather than dispersing it, so these numbers follow from one
-disclosed model, not from \cref{eq:frontier}, which counts bits rather
-than gates.
+configuration) reach one rotation per active term, and the bounds price that rebuild in memory
+rather than forbid it.  A resource-estimation campaign
+(\cref{sec:ft-consequences}) shows what is at stake when repetitions
+reach synthesis unmerged, on a benchmark that repeats a layer rather than dispersing it:
+Qiskit's highest preset optimization level, given the circuit after
+lowering, needs 385--1{,}753 times the logical $T$ states of our reference
+compiler, a representation-aware pass in the Unitary Compiler Collection
+(UCC), given the circuit before lowering, while TKET's PauliSimp, also
+given the lowered circuit, needs 0.44--0.54 times as many as ours.  These
+ratios come from one disclosed synthesis and surface-code model with
+inputs that differ between pipelines, not from \cref{eq:frontier}, which
+counts bits rather than gates.
 
-The bounds concern compilers that see the stream after scheduling,
-randomization, and lowering, and that read it in forward scans.  They need
-the rounds of a layer to be contiguous, up to Clifford records that
-permute the generators (\cref{lem:clifford-interleaving}), and the
-coefficients to vary freely from round to round.  Non-commuting
-interleavings, reverse scans, and uncharged random access to the input lie
-outside them, and a compiler that sees the layer before scheduling and
-lowering escapes them.  Read the other way, these limits are a design
-rule: where the interface and latency budget allow, randomize and lower
-late, and keep phase semantics until the coefficients have been merged.
-We do not exhibit a production pipeline that emits such streams to a
-memory-bounded downstream stage.
+The merging methods cited above are upper-bound constructions: they show
+how to merge when a pass has, or can rebuild, a global description of the
+layer.  Our results are lower bounds for a pass that is not given one,
+and they price building it in bits of memory.  Likewise, synthesis
+algorithms~\cite{kliuchnikov2013fast,ross2016optimal,selinger2015efficient}
+implement a known angle, whereas the compilers we bound must act on an angle
+that is not yet known.  \Cref{sec:related-work} relates the work to intermediate
+representations, noise tailoring, and the lower-bound literature.  We do
+not exhibit a production pipeline that emits dispersed streams to a
+memory-bounded downstream stage.  Whether a realistic setting forces a
+compiler to commit output before the angles are known---for instance,
+angles computed at run time from mid-circuit measurements, or a control
+stack that streams instructions through a bounded buffer---is open.
+
+\Cref{sec:setup} defines the model, \cref{sec:w1-unified-frontier} proves
+the bounds and the matching constructions, \cref{sec:physical-dispersed}
+identifies the sources of dispersed streams, and \cref{sec:commitment}
+treats executed commitment.
+\Cref{sec:compiler,sec:ft-consequences,sec:workloads} report our reference
+compiler, external toolchains, resource estimates, and application
+workloads; these describe tool behavior and do not test the bounds.
 
 \section{Model}
 \label{sec:setup}
@@ -677,10 +774,14 @@ learns the mask from the round-two records.  Where it is paid, the
 record-level toll is at most $h_2(\eta)/\eta$ bits per generator, about
 $2$ at $\eta=\tfrac12$ and $0$ at $\eta=1$, and does not grow with $m$.
 For a single mask known in advance there is nothing to pay; mask
-uniformity is what makes the dispersal pattern a source.  The two
-degeneracies of the unitary---a zero signed residue acts as the identity,
-and $(s,a)$ and $(-s,-a)$ give the same rotation---are why the
-unitary-level toll is smaller.  It is proved but not measured.
+uniformity is what makes the dispersal pattern a source.  A zero signed
+residue acts as the identity, so a unitary-level prefix need not reveal
+which dispersed coordinates have zero residue; this is why the
+unitary-level toll is smaller.  The other degeneracy of the unitary, that
+$(s,a)$ and $(-s,-a)$ give the same rotation, lowers the payload from
+$\log_2(2Q)$ to $\log_2Q$ bits per generator, which the folded deferred
+compiler saves as well, and leaves the toll unchanged.  The unitary-level
+toll is proved but not measured.
 
 \Cref{fig:commit-toll} instantiates both clauses of
 \cref{prop:commitment-toll} on the masked-share device under a protocol
@@ -995,8 +1096,8 @@ relaxed irrevocability~\cite{boyar2022relaxing}.
 
 The results have different scopes.  \Cref{thm:w1-unified-frontier} covers
 $r$-round shares, randomized failure, and $p=p(m)$ forward scans re-delivered
-by the source, and is attained to leading order for $p$ small compared
-with $m/\log m$; \cref{thm:w1-one-pass-mask} gives the sharper integer form
+by the source, and is attained to leading order for a fixed number of
+rounds and $p$ small compared with $m/\log m$; \cref{thm:w1-one-pass-mask} gives the sharper integer form
 for deterministic one-pass compilers.  Reverse scans, uncharged random
 access to the input, and a different output code are outside both.  The
 commitment toll is the most narrowly scoped result: it needs the prefix to
@@ -1022,9 +1123,10 @@ per-round coefficients vary freely, possibly re-signed by randomized
 compiling, and that reads it in forward passes and is correct with
 probability at least $1-\delta$ on every such stream, must hold or have
 committed $(1-\delta)m\log_2K_\epsilon-h_2(\delta)$ bits, about
-$\log_2(1/\epsilon)$ per independent term.  At $\delta=0$ a one-pass
-compiler that keeps the running sums, or a $p$-pass compiler that merges
-one block of terms per pass, meets that price to leading order.  The two
+$\log_2(1/\epsilon)$ per independent term.  At $\delta=0$ and for a fixed number
+of rounds, a one-pass compiler that keeps the running sums, or, for $p$ small
+compared with $m/\log m$, a $p$-pass compiler that merges one block of
+terms per pass, meets that price to leading order.  The two
 channels part ways when the committed first-round rotations are applied
 at the cut: the prefix must then pay for the dispersal pattern, the full
 entropy if it addresses its targets and a smaller but linear amount if it
